@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي الأعلام | اختبر معرفتك بأعلام دول العالم</title>
+    <!-- استدعاء خط Cairo من Google Fonts مع خطوط بديلة للنظام -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS للتصميم المتجاوب والحديث -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'Tahoma', 'Arial', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', 'Tahoma', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* تأثيرات حركية مخصصة للعبة */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(59, 130, 246, 0.3); }
+            50% { box-shadow: 0 0 28px rgba(59, 130, 246, 0.6); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .animate-shake {
+            animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        .animate-pop {
+            animation: popIn 0.35s ease-out forwards;
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .flag-card-shadow {
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 0 rgba(15, 23, 42, 0.4);
+        }
+
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(15, 23, 42, 0.4);
+        }
+
+        /* شريط التمرير المخصص */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="text-slate-100 flex flex-col justify-between p-3 sm:p-6">
+
+    <!-- الشريط العلوي: الشعار + أعلى نتيجة + زر كتم الصوت -->
+    <header class="w-full max-w-3xl mx-auto flex items-center justify-between bg-slate-800/80 backdrop-blur-md border border-slate-700/70 rounded-2xl px-4 py-3 shadow-lg">
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="confirmReturnHome()">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-400 flex items-center justify-center text-xl shadow-md">
+                🌍
+            </div>
+            <div>
+                <h1 class="font-extrabold text-base sm:text-lg leading-tight text-white">تحدي الأعلام</h1>
+                <p class="text-[11px] sm:text-xs text-slate-400">اختبر معرفتك الجغرافية</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- عرض أعلى نتيجة محفوظة -->
+            <div class="flex items-center gap-1.5 bg-slate-900/80 border border-amber-500/30 px-3 py-1.5 rounded-xl" title="أعلى نتيجة حققتها">
+                <span class="text-amber-400 text-sm sm:text-base">🏆</span>
+                <span class="text-xs text-slate-400 hidden sm:inline">الأعلى:</span>
+                <span id="best-score-display" class="font-bold text-amber-400 text-sm sm:text-base">0</span>
+            </div>
+
+            <!-- زر التحكم بالصوت -->
+            <button id="sound-toggle-btn" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-700/70 hover:bg-slate-700 border border-slate-600/50 text-slate-200 transition active:scale-95" aria-label="تبديل الصوت" title="تشغيل / كتم الصوت">
+                <span id="sound-icon" class="text-lg leading-none">🔊</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- الحاوية الرئيسية للشاشات -->
+    <main class="w-full max-w-3xl mx-auto my-auto py-4">
+
+        <!-- 1. شاشة البداية واختيار مستوى الصعوبة -->
+        <section id="start-screen" class="animate-pop bg-slate-800/85 backdrop-blur-md border border-slate-700/80 rounded-3xl p-6 sm:p-8 shadow-2xl text-center">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500/20 to-emerald-500/20 border border-blue-400/30 text-5xl mb-4 animate-float">
+                🚩
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-black text-white mb-2">هل تعرف أعلام دول العالم؟</h2>
+            <p class="text-slate-300 text-sm sm:text-base max-w-lg mx-auto mb-8 leading-relaxed">
+                اختر نمط اللعب المفضل لديك، وتعرّف على أسماء الدول من خلال أعلامها بأسرع وقت ممكن لتحقيق أعلى النقاط!
+            </p>
+
+            <!-- بطاقات اختيار نمط اللعب -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 text-right">
+                <!-- الوضع السهل -->
+                <button onclick="startGame('easy')" class="group relative flex flex-col justify-between bg-slate-900/70 hover:bg-emerald-950/40 border-2 border-slate-700 hover:border-emerald-500 rounded-2xl p-5 transition-all duration-200 text-right active:scale-98">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-3xl">🌟</span>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">10 أسئلة</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-white group-hover:text-emerald-300 transition">أشهر الدول</h3>
+                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">الدول العربية وأشهر دول العالم المعروفة للجميع.</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-emerald-400">
+                        <span>ابدأ التحدي</span>
+                        <span>←</span>
+                    </div>
+                </button>
+
+                <!-- الوضع المتوسط -->
+                <button onclick="startGame('medium')" class="group relative flex flex-col justify-between bg-slate-900/70 hover:bg-blue-950/40 border-2 border-slate-700 hover:border-blue-500 rounded-2xl p-5 transition-all duration-200 text-right active:scale-98">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-3xl">🧭</span>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">15 سؤالاً</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-white group-hover:text-blue-300 transition">تحدي العالم</h3>
+                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">تشكيلة متنوعة من مختلف القارات تختبر ثقافتك.</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-blue-400">
+                        <span>ابدأ التحدي</span>
+                        <span>←</span>
+                    </div>
+                </button>
+
+                <!-- وضع البقاء / المحترفين -->
+                <button onclick="startGame('survival')" class="group relative flex flex-col justify-between bg-slate-900/70 hover:bg-rose-950/40 border-2 border-slate-700 hover:border-rose-500 rounded-2xl p-5 transition-all duration-200 text-right active:scale-98">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-3xl">🔥</span>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">3 قلوب ❤️</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-white group-hover:text-rose-300 transition">تحدي المحترفين</h3>
+                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">وضع البقاء المفتوح! لديك 3 محاولات فقط، إلى أين ستصل؟</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-rose-400">
+                        <span>ابدأ التحدي</span>
+                        <span>←</span>
+                    </div>
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-4 text-xs text-slate-400 pt-2">
+                <span class="flex items-center gap-1">⚡ نقاط إضافية للإجابات المتتالية</span>
+                <span>•</span>
+                <span class="flex items-center gap-1">🏳️ أكثر من 75 دولة متنوعة</span>
+            </div>
+        </section>
+
+        <!-- 2. شاشة اللعب الرئيسية -->
+        <section id="game-screen" class="hidden animate-pop">
+            <!-- شريط المعلومات العلوي داخل اللعبة -->
+            <div class="bg-slate-800/85 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3.5 sm:p-4 mb-4 shadow-lg">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <!-- مؤشر السؤال أو القلوب -->
+                    <div id="mode-indicator" class="flex items-center gap-2 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-700/70 text-sm font-bold">
+                        <!-- يتم تعبئته ديناميكياً -->
+                    </div>
+
+                    <!-- سلسلة الإجابات الصحيحة (Streak) -->
+                    <div id="streak-badge" class="hidden items-center gap-1 bg-amber-500/20 border border-amber-500/40 text-amber-300 px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold animate-bounce">
+                        <span>🔥</span>
+                        <span id="streak-count">0</span>
+                        <span>متتالية!</span>
+                    </div>
+
+                    <!-- النقاط الحالية -->
+                    <div class="flex items-center gap-1.5 bg-blue-950/70 border border-blue-500/30 px-3.5 py-1.5 rounded-xl">
+                        <span class="text-xs text-blue-300">النقاط:</span>
+                        <span id="current-score" class="font-black text-base sm:text-lg text-white">0</span>
+                    </div>
+                </div>
+
+                <!-- شريط التقدم والوقت -->
+                <div class="w-full bg-slate-900 rounded-full h-2.5 overflow-hidden border border-slate-700/50">
+                    <div id="progress-bar" class="bg-gradient-to-l from-blue-500 to-cyan-400 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- بطاقة عرض العلم -->
+            <div class="bg-slate-800/85 backdrop-blur-md border border-slate-700/80 rounded-3xl p-5 sm:p-7 shadow-2xl text-center">
+                <div class="flex items-center justify-between mb-3">
+                    <span id="region-hint" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-700/70 text-slate-300">
+                        🌍 دولة من العالم
+                    </span>
+                    <button onclick="confirmReturnHome()" class="text-xs text-slate-400 hover:text-rose-400 transition px-2 py-1 rounded-lg hover:bg-slate-700/50">
+                        إنهاء الجولة ✕
+                    </button>
+                </div>
+
+                <h3 class="text-lg sm:text-xl font-bold text-slate-200 mb-5">ما اسم الدولة صاحبة هذا العلم؟</h3>
+
+                <!-- إطار صورة العلم -->
+                <div id="flag-wrapper" class="relative mx-auto w-60 h-40 sm:w-72 sm:h-48 rounded-2xl overflow-hidden bg-slate-900/90 flag-card-shadow flex items-center justify-center mb-6 border-2 border-slate-600/60">
+                    <!-- مؤشر تحميل العلم -->
+                    <div id="flag-loader" class="absolute inset-0 flex items-center justify-center bg-slate-900 text-slate-400 text-sm">
+                        <div class="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                    </div>
+                    <img id="flag-image" src="" alt="علم الدولة" class="w-full h-full object-cover transition-opacity duration-300 opacity-0" onload="onFlagLoaded()" onerror="onFlagError()">
+                </div>
+
+                <!-- رسالة التغذية الراجعة الفورية -->
+                <div id="feedback-banner" class="h-8 mb-3 flex items-center justify-center text-sm sm:text-base font-extrabold"></div>
+
+                <!-- شبكة الخيارات الأربعة -->
+                <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <!-- يتم توليد الأزرار الأربعة هنا عبر JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. شاشة النتائج النهائية -->
+        <section id="result-screen" class="hidden animate-pop bg-slate-800/90 backdrop-blur-md border border-slate-700/80 rounded-3xl p-6 sm:p-8 shadow-2xl text-center">
+            <div id="result-emoji" class="text-6xl mb-3 animate-bounce">🏆</div>
+            <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-white mb-1">أحسنت صنعاً!</h2>
+            <p id="result-subtitle" class="text-slate-400 text-sm sm:text-base mb-6">لقد أتممت التحدي بنجاح</p>
+
+            <!-- إحصائيات الجولة -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-6">
+                <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-3.5 sm:p-4">
+                    <div class="text-xs text-slate-400 mb-1">النتيجة النهائية</div>
+                    <div id="final-score" class="text-xl sm:text-3xl font-black text-blue-400">0</div>
+                </div>
+                <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-3.5 sm:p-4">
+                    <div class="text-xs text-slate-400 mb-1">الإجابات الصحيحة</div>
+                    <div id="final-correct" class="text-xl sm:text-3xl font-black text-emerald-400">0/0</div>
+                </div>
+                <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-3.5 sm:p-4">
+                    <div class="text-xs text-slate-400 mb-1">دقة الإجابة</div>
+                    <div id="final-accuracy" class="text-xl sm:text-3xl font-black text-amber-400">0%</div>
+                </div>
+            </div>
+
+            <!-- شارة رقم قياسي جديد -->
+            <div id="new-record-badge" class="hidden mb-6 bg-gradient-to-r from-amber-500/20 via-yellow-500/20 to-amber-500/20 border border-amber-400/50 text-amber-300 rounded-2xl py-2.5 px-4 font-bold text-sm">
+                🎉 تهانينا! لقد حققت رقماً قياسياً جديداً!
+            </div>
+
+            <!-- أزرار التحكم بعد انتهاء اللعبة -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button onclick="restartSameMode()" class="w-full sm:w-auto flex-1 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-extrabold py-3.5 px-6 rounded-2xl shadow-lg transition active:scale-98">
+                    🔄 العب مرة أخرى
+                </button>
+                <button onclick="showStartScreen()" class="w-full sm:w-auto flex-1 bg-slate-700 hover:bg-slate-600 text-white font-bold py-3.5 px-6 rounded-2xl border border-slate-600 transition active:scale-98">
+                    🏠 تغيير نمط اللعب
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- نافذة تأكيد مخصصة (بدلاً من confirm() المحظورة) -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl animate-pop">
+            <div class="text-4xl mb-3">⚠️</div>
+            <h3 class="text-lg font-extrabold text-white mb-2">هل تريد إنهاء الجولة الحالية؟</h3>
+            <p class="text-sm text-slate-400 mb-6">ستفقد تقدمك الحالي في هذه الجولة إذا عدت إلى القائمة الرئيسية.</p>
+            <div class="flex gap-3">
+                <button onclick="confirmExitAction()" class="flex-1 bg-rose-600 hover:bg-rose-500 text-white font-bold py-2.5 px-4 rounded-xl transition">
+                    نعم، اخرج
+                </button>
+                <button onclick="closeModal()" class="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-bold py-2.5 px-4 rounded-xl transition">
+                    متابعة اللعب
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- تذييل الصفحة -->
+    <footer class="w-full max-w-3xl mx-auto text-center text-xs text-slate-500 py-2">
+        مصممة للعمل بسرعة وكفاءة • جاهزة للاستضافة على GitHub Pages 🚀
+    </footer>
+
+    <script>
+        /**
+         * قاعدة بيانات شاملة لأكثر من 75 دولة مع رموز ISO 3166-1 alpha-2
+         * مستوى الصعوبة:
+         * 1 = سهل (الدول العربية وأشهر دول العالم)
+         * 2 = متوسط (دول معروفة من مختلف القارات)
+         * 3 = صعب (دول أقل شهرة أو أعلام متشابهة للتحدي الاحترافي)
+         */
+        const COUNTRIES_DATA = [
+            // الدول العربية (مستوى 1)
+            { code: 'jo', name: 'الأردن', region: 'الوطن العربي', level: 1 },
+            { code: 'sa', name: 'السعودية', region: 'الوطن العربي', level: 1 },
+            { code: 'eg', name: 'مصر', region: 'الوطن العربي', level: 1 },
+            { code: 'ae', name: 'الإمارات', region: 'الوطن العربي', level: 1 },
+            { code: 'ps', name: 'فلسطين', region: 'الوطن العربي', level: 1 },
+            { code: 'kw', name: 'الكويت', region: 'الوطن العربي', level: 1 },
+            { code: 'qa', name: 'قطر', region: 'الوطن العربي', level: 1 },
+            { code: 'bh', name: 'البحرين', region: 'الوطن العربي', level: 1 },
+            { code: 'om', name: 'عُمان', region: 'الوطن العربي', level: 1 },
+            { code: 'iq', name: 'العراق', region: 'الوطن العربي', level: 1 },
+            { code: 'sy', name: 'سوريا', region: 'الوطن العربي', level: 1 },
+            { code: 'lb', name: 'لبنان', region: 'الوطن العربي', level: 1 },
+            { code: 'ye', name: 'اليمن', region: 'الوطن العربي', level: 1 },
+            { code: 'ma', name: 'المغرب', region: 'الوطن العربي', level: 1 },
+            { code: 'dz', name: 'الجزائر', region: 'الوطن العربي', level: 1 },
+            { code: 'tn', name: 'تونس', region: 'الوطن العربي', level: 1 },
+            { code: 'ly', name: 'ليبيا', region: 'الوطن العربي', level: 1 },
+            { code: 'sd', name: 'السودان', region: 'الوطن العربي', level: 1 },
+            { code: 'mr', name: 'موريتانيا', region: 'الوطن العربي', level: 2 },
+            { code: 'so', name: 'الصومال', region: 'الوطن العربي', level: 2 },
+            { code: 'dj', name: 'جيبوتي', region: 'الوطن العربي', level: 3 },
+            { code: 'km', name: 'جزر القمر', region: 'الوطن العربي', level: 3 },
+
+            // أشهر دول العالم (مستوى 1)
+            { code: 'us', name: 'الولايات المتحدة', region: 'أمريكا الشمالية', level: 1 },
+            { code: 'gb', name: 'المملكة المتحدة', region: 'أوروبا', level: 1 },
+            { code: 'fr', name: 'فرنسا', region: 'أوروبا', level: 1 },
+            { code: 'de', name: 'ألمانيا', region: 'أوروبا', level: 1 },
+            { code: 'it', name: 'إيطاليا', region: 'أوروبا', level: 1 },
+            { code: 'es', name: 'إسبانيا', region: 'أوروبا', level: 1 },
+            { code: 'jp', name: 'اليابان', region: 'آسيا', level: 1 },
+            { code: 'cn', name: 'الصين', region: 'آسيا', level: 1 },
+            { code: 'kr', name: 'كوريا الجنوبية', region: 'آسيا', level: 1 },
+            { code: 'br', name: 'البرازيل', region: 'أمريكا الجنوبية', level: 1 },
+            { code: 'ar', name: 'الأرجنتين', region: 'أمريكا الجنوبية', level: 1 },
+            { code: 'ca', name: 'كندا', region: 'أمريكا الشمالية', level: 1 },
+            { code: 'tr', name: 'تركيا', region: 'آسيا / أوروبا', level: 1 },
+            { code: 'ru', name: 'روسيا', region: 'أوروبا / آسيا', level: 1 },
+            { code: 'in', name: 'الهند', region: 'آسيا', level: 1 },
+            { code: 'au', name: 'أستراليا', region: 'أوقيانوسيا', level: 1 },
+
+            // دول متوسطة الشهرة (مستوى 2)
+            { code: 'pt', name: 'البرتغال', region: 'أوروبا', level: 2 },
+            { code: 'nl', name: 'هولندا', region: 'أوروبا', level: 2 },
+            { code: 'be', name: 'بلجيكا', region: 'أوروبا', level: 2 },
+            { code: 'ch', name: 'سويسرا', region: 'أوروبا', level: 2 },
+            { code: 'se', name: 'السويد', region: 'أوروبا', level: 2 },
+            { code: 'no', name: 'النرويج', region: 'أوروبا', level: 2 },
+            { code: 'dk', name: 'الدنمارك', region: 'أوروبا', level: 2 },
+            { code: 'fi', name: 'فنلندا', region: 'أوروبا', level: 2 },
+            { code: 'gr', name: 'اليونان', region: 'أوروبا', level: 2 },
+            { code: 'pl', name: 'بولندا', region: 'أوروبا', level: 2 },
+            { code: 'ua', name: 'أوكرانيا', region: 'أوروبا', level: 2 },
+            { code: 'mx', name: 'المكسيك', region: 'أمريكا الشمالية', level: 2 },
+            { code: 'co', name: 'كولومبيا', region: 'أمريكا الجنوبية', level: 2 },
+            { code: 'cl', name: 'تشيلي', region: 'أمريكا الجنوبية', level: 2 },
+            { code: 'za', name: 'جنوب أفريقيا', region: 'أفريقيا', level: 2 },
+            { code: 'ng', name: 'نيجيريا', region: 'أفريقيا', level: 2 },
+            { code: 'gh', name: 'غانا', region: 'أفريقيا', level: 2 },
+            { code: 'sn', name: 'السنغال', region: 'أفريقيا', level: 2 },
+            { code: 'my', name: 'ماليزيا', region: 'آسيا', level: 2 },
+            { code: 'id', name: 'إندونيسيا', region: 'آسيا', level: 2 },
+            { code: 'pk', name: 'باكستان', region: 'آسيا', level: 2 },
+            { code: 'th', name: 'تايلاند', region: 'آسيا', level: 2 },
+            { code: 'vn', name: 'فيتنام', region: 'آسيا', level: 2 },
+            { code: 'nz', name: 'نيوزيلندا', region: 'أوقيانوسيا', level: 2 },
+
+            // دول لتحدي المحترفين (مستوى 3)
+            { code: 'ie', name: 'أيرلندا', region: 'أوروبا', level: 3 },
+            { code: 'ci', name: 'ساحل العاج', region: 'أفريقيا', level: 3 },
+            { code: 'ro', name: 'رومانيا', region: 'أوروبا', level: 3 },
+            { code: 'td', name: 'تشاد', region: 'أفريقيا', level: 3 },
+            { code: 'is', name: 'آيسلندا', region: 'أوروبا', level: 3 },
+            { code: 'hr', name: 'كرواتيا', region: 'أوروبا', level: 3 },
+            { code: 'at', name: 'النمسا', region: 'أوروبا', level: 3 },
+            { code: 'hu', name: 'المجر', region: 'أوروبا', level: 3 },
+            { code: 'cz', name: 'التشيك', region: 'أوروبا', level: 3 },
+            { code: 'pe', name: 'بيرو', region: 'أمريكا الجنوبية', level: 3 },
+            { code: 'uy', name: 'الأوروغواي', region: 'أمريكا الجنوبية', level: 3 },
+            { code: 'ec', name: 'الإكوادور', region: 'أمريكا الجنوبية', level: 3 },
+            { code: 'ke', name: 'كينيا', region: 'أفريقيا', level: 3 },
+            { code: 'et', name: 'إثيوبيا', region: 'أفريقيا', level: 3 },
+            { code: 'cm', name: 'الكاميرون', region: 'أفريقيا', level: 3 },
+            { code: 'kz', name: 'كازاخستان', region: 'آسيا', level: 3 },
+            { code: 'uz', name: 'أوزبكستان', region: 'آسيا', level: 3 },
+            { code: 'np', name: 'نيبال', region: 'آسيا', level: 3 },
+            { code: 'lk', name: 'سريلانكا', region: 'آسيا', level: 3 },
+            { code: 'sg', name: 'سنغافورة', region: 'آسيا', level: 3 },
+            { code: 'ph', name: 'الفلبين', region: 'آسيا', level: 3 },
+            { code: 'cu', name: 'كوبا', region: 'أمريكا الشمالية', level: 3 },
+            { code: 'jm', name: 'جامايكا', region: 'أمريكا الشمالية', level: 3 }
+        ];
+
+        // حالة اللعبة (Game State)
+        let gameState = {
+            mode: 'easy',            // 'easy' | 'medium' | 'survival'
+            questionsPool: [],       // قائمة الدول للجولة الحالية
+            currentIndex: 0,         // رقم السؤال الحالي
+            score: 0,                // النقاط
+            correctCount: 0,         // عدد الإجابات الصحيحة
+            totalAnswered: 0,        // إجمالي الأسئلة المجابة
+            streak: 0,               // سلسلة الإجابات الصحيحة المتتالية
+            lives: 3,                // القلوب لوضع البقاء
+            isAnswering: false,      // منع النقر المتكرر أثناء الانتقال
+            soundEnabled: true,      // حالة الصوت
+            bestScore: 0             // أعلى نتيجة محفوظة
+        };
+
+        // تهيئة محرك الصوت المدمج (Web Audio API) بدون أي ملفات خارجية
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    audioCtx = new AudioContext();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(type) {
+            if (!gameState.soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    // نغمة صاعدة مبهجة للإجابة الصحيحة
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'wrong') {
+                    // نغمة منخفضة للإجابة الخاطئة
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(140, now + 0.25);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'click') {
+                    // نقرة خفيفة
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } else if (type === 'win') {
+                    // لحن الفوز
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'triangle';
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.frequency.setValueAtTime(freq, now + idx * 0.11);
+                        g.gain.setValueAtTime(0.18, now + idx * 0.11);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.3);
+                        o.start(now + idx * 0.11);
+                        o.stop(now + idx * 0.11 + 0.3);
+                    });
+                }
+            } catch (e) {
+                // تجاهل أخطاء الصوت في حال عدم دعم المتصفح
+            }
+        }
+
+        // تحميل أعلى نتيجة عند فتح الصفحة
+        window.onload = function () {
+            try {
+                const savedBest = localStorage.getItem('flag_quiz_best_score');
+                if (savedBest) {
+                    gameState.bestScore = parseInt(savedBest, 10) || 0;
+                    document.getElementById('best-score-display').textContent = gameState.bestScore;
+                }
+            } catch (e) {
+                console.warn('LocalStorage غير متاح');
+            }
+        };
+
+        // تبديل الصوت
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            document.getElementById('sound-icon').textContent = gameState.soundEnabled ? '🔊' : '🔇';
+            if (gameState.soundEnabled) playTone('click');
+        }
+
+        // دالة خلط المصفوفات عشوائياً (Fisher-Yates Shuffle)
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // بدء اللعبة حسب النمط المختار
+        function startGame(mode) {
+            playTone('click');
+            gameState.mode = mode;
+            gameState.currentIndex = 0;
+            gameState.score = 0;
+            gameState.correctCount = 0;
+            gameState.totalAnswered = 0;
+            gameState.streak = 0;
+            gameState.lives = 3;
+            gameState.isAnswering = false;
+
+            // تجهيز قائمة الأسئلة حسب المستوى
+            if (mode === 'easy') {
+                const easyCountries = COUNTRIES_DATA.filter(c => c.level === 1);
+                gameState.questionsPool = shuffleArray(easyCountries).slice(0, 10);
+            } else if (mode === 'medium') {
+                const mediumCountries = COUNTRIES_DATA.filter(c => c.level <= 2);
+                gameState.questionsPool = shuffleArray(mediumCountries).slice(0, 15);
+            } else {
+                // وضع البقاء يشمل جميع الدول بترتيب عشوائي
+                gameState.questionsPool = shuffleArray(COUNTRIES_DATA);
+            }
+
+            // التبديل إلى شاشة اللعب
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+
+            updateTopBar();
+            loadQuestion();
+        }
+
+        // تحديث الشريط العلوي داخل اللعبة
+        function updateTopBar() {
+            document.getElementById('current-score').textContent = gameState.score;
+
+            // تحديث شارة السلسلة المتتالية
+            const streakBadge = document.getElementById('streak-badge');
+            if (gameState.streak >= 2) {
+                streakBadge.classList.remove('hidden');
+                streakBadge.classList.add('flex');
+                document.getElementById('streak-count').textContent = gameState.streak;
+            } else {
+                streakBadge.classList.add('hidden');
+                streakBadge.classList.remove('flex');
+            }
+
+            const modeIndicator = document.getElementById('mode-indicator');
+            const progressBar = document.getElementById('progress-bar');
+
+            if (gameState.mode === 'survival') {
+                // عرض القلوب المتبقية في وضع البقاء
+                let heartsHTML = '';
+                for (let i = 0; i < 3; i++) {
+                    heartsHTML += i < gameState.lives ? '❤️' : '🖤';
+                }
+                modeIndicator.innerHTML = `<span class="tracking-widest text-base">${heartsHTML}</span>`;
+                const progressPercent = Math.min(100, (gameState.currentIndex / gameState.questionsPool.length) * 100);
+                progressBar.style.width = `${progressPercent}%`;
+            } else {
+                const total = gameState.questionsPool.length;
+                const current = Math.min(gameState.currentIndex + 1, total);
+                modeIndicator.innerHTML = `<span class="text-slate-400">السؤال</span> <span class="text-blue-400">${current}</span> <span class="text-slate-500">/ ${total}</span>`;
+                const progressPercent = (gameState.currentIndex / total) * 100;
+                progressBar.style.width = `${progressPercent}%`;
+            }
+        }
+
+        // تحميل السؤال الحالي وعرض العلم والخيارات
+        function loadQuestion() {
+            // التحقق من انتهاء الأسئلة
+            if (gameState.currentIndex >= gameState.questionsPool.length) {
+                if (gameState.mode === 'survival') {
+                    // إعادة خلط الدول في وضع البقاء إذا أكملها اللاعب كلها!
+                    gameState.questionsPool = shuffleArray(COUNTRIES_DATA);
+                    gameState.currentIndex = 0;
+                } else {
+                    endGame();
+                    return;
+                }
+            }
+
+            gameState.isAnswering = false;
+            const currentCountry = gameState.questionsPool[gameState.currentIndex];
+
+            // تحديث التلميح الجغرافي
+            document.getElementById('region-hint').textContent = `🌍 القارة / المنطقة: ${currentCountry.region}`;
+            document.getElementById('feedback-banner').innerHTML = '';
+
+            // تحميل صورة العلم من CDN موثوق مع مؤشر تحميل
+            const flagImg = document.getElementById('flag-image');
+            const flagLoader = document.getElementById('flag-loader');
+            flagImg.classList.add('opacity-0');
+            flagLoader.classList.remove('hidden');
+
+            // استخدام flagcdn.com عالي الدقة
+            flagImg.dataset.code = currentCountry.code;
+            flagImg.dataset.name = currentCountry.name;
+            flagImg.src = `https://flagcdn.com/w320/${currentCountry.code}.png`;
+
+            // توليد 3 خيارات خاطئة ذكية (يفضل أن تكون من نفس القارة أو المستوى لزيادة المتعة)
+            let distractors = COUNTRIES_DATA.filter(c => c.code !== currentCountry.code && c.region === currentCountry.region);
+            if (distractors.length < 3) {
+                distractors = COUNTRIES_DATA.filter(c => c.code !== currentCountry.code);
+            }
+            const selectedDistractors = shuffleArray(distractors).slice(0, 3);
+            const allOptions = shuffleArray([currentCountry, ...selectedDistractors]);
+
+            // رسم أزرار الخيارات
+            const optionsGrid = document.getElementById('options-grid');
+            optionsGrid.innerHTML = '';
+
+            allOptions.forEach((option) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.code = option.code;
+                btn.className = 'option-btn btn-3d w-full bg-slate-900/90 hover:bg-slate-700/90 text-white font-bold text-base sm:text-lg py-3.5 px-5 rounded-2xl border-2 border-slate-700 hover:border-blue-400/70 transition-all duration-150 flex items-center justify-between';
+                btn.innerHTML = `
+                    <span>${option.name}</span>
+                    <span class="status-icon text-lg opacity-0"></span>
+                `;
+                btn.onclick = () => handleAnswer(option.code, btn);
+                optionsGrid.appendChild(btn);
+            });
+
+            updateTopBar();
+        }
+
+        // عند اكتمال تحميل صورة العلم
+        function onFlagLoaded() {
+            document.getElementById('flag-loader').classList.add('hidden');
+            document.getElementById('flag-image').classList.remove('opacity-0');
+        }
+
+        // في حال تعذر تحميل الصورة من المصدر الأساسي، استخدام مصدر بديل تلقائياً
+        function onFlagError() {
+            const flagImg = document.getElementById('flag-image');
+            const code = flagImg.dataset.code;
+            const name = flagImg.dataset.name || 'علم';
+            if (!flagImg.dataset.fallbackUsed) {
+                flagImg.dataset.fallbackUsed = 'true';
+                flagImg.src = `https://flagsapi.com/${code.toUpperCase()}/flat/64.png`;
+            } else {
+                document.getElementById('flag-loader').classList.add('hidden');
+                flagImg.src = `https://placehold.co/320x200/1e293b/94a3b8?text=${encodeURIComponent(name)}`;
+                flagImg.classList.remove('opacity-0');
+            }
+        }
+
+        // معالجة اختيار اللاعب
+        function handleAnswer(selectedCode, clickedBtn) {
+            if (gameState.isAnswering) return;
+            gameState.isAnswering = true;
+            gameState.totalAnswered++;
+
+            const currentCountry = gameState.questionsPool[gameState.currentIndex];
+            const isCorrect = selectedCode === currentCountry.code;
+            const allButtons = document.querySelectorAll('.option-btn');
+            const feedbackBanner = document.getElementById('feedback-banner');
+            const flagWrapper = document.getElementById('flag-wrapper');
+
+            // تعطيل جميع الأزرار
+            allButtons.forEach(btn => btn.disabled = true);
+
+            if (isCorrect) {
+                playTone('correct');
+                gameState.correctCount++;
+                gameState.streak++;
+
+                // حساب النقاط: 100 نقطة أساسية + مكافأة السلسلة المتتالية
+                const streakBonus = Math.min(gameState.streak - 1, 5) * 20;
+                const earnedPoints = 100 + streakBonus;
+                gameState.score += earnedPoints;
+
+                // تلوين الزر الصحيح بالأخضر
+                clickedBtn.classList.remove('bg-slate-900/90', 'border-slate-700');
+                clickedBtn.classList.add('bg-emerald-600', 'border-emerald-400', 'text-white');
+                clickedBtn.querySelector('.status-icon').textContent = '✅';
+                clickedBtn.querySelector('.status-icon').classList.remove('opacity-0');
+
+                feedbackBanner.innerHTML = `<span class="text-emerald-400">إجابة صحيحة! +${earnedPoints} نقطة 🎉</span>`;
+            } else {
+                playTone('wrong');
+                gameState.streak = 0;
+
+                // تلوين الزر الخاطئ بالأحمر مع اهتزاز
+                clickedBtn.classList.remove('bg-slate-900/90', 'border-slate-700');
+                clickedBtn.classList.add('bg-rose-600', 'border-rose-400', 'text-white', 'animate-shake');
+                clickedBtn.querySelector('.status-icon').textContent = '❌';
+                clickedBtn.querySelector('.status-icon').classList.remove('opacity-0');
+
+                flagWrapper.classList.add('animate-shake');
+                setTimeout(() => flagWrapper.classList.remove('animate-shake'), 500);
+
+                // إظهار الإجابة الصحيحة باللون الأخضر
+                allButtons.forEach(btn => {
+                    if (btn.dataset.code === currentCountry.code) {
+                        btn.classList.remove('bg-slate-900/90', 'border-slate-700');
+                        btn.classList.add('bg-emerald-600/90', 'border-emerald-400', 'text-white');
+                        btn.querySelector('.status-icon').textContent = '✅';
+                        btn.querySelector('.status-icon').classList.remove('opacity-0');
+                    }
+                });
+
+                feedbackBanner.innerHTML = `<span class="text-rose-400">خطأ! العلم الصحيح هو: <strong class="text-white underline">${currentCountry.name}</strong></span>`;
+
+                if (gameState.mode === 'survival') {
+                    gameState.lives--;
+                }
+            }
+
+            updateTopBar();
+
+            // الانتقال للسؤال التالي بعد مهلة قصيرة
+            setTimeout(() => {
+                if (gameState.mode === 'survival' && gameState.lives <= 0) {
+                    endGame();
+                } else {
+                    gameState.currentIndex++;
+                    loadQuestion();
+                }
+            }, 1350);
+        }
+
+        // إنهاء الجولة وعرض النتائج
+        function endGame() {
+            playTone('win');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            // تحديث شريط التقدم ليكتمل 100%
+            document.getElementById('progress-bar').style.width = '100%';
+
+            const accuracy = gameState.totalAnswered > 0
+                ? Math.round((gameState.correctCount / gameState.totalAnswered) * 100)
+                : 0;
+
+            document.getElementById('final-score').textContent = gameState.score;
+            document.getElementById('final-correct').textContent = `${gameState.correctCount}/${gameState.totalAnswered}`;
+            document.getElementById('final-accuracy').textContent = `${accuracy}%`;
+
+            // تخصيص رسالة النتيجة حسب الأداء
+            const resultEmoji = document.getElementById('result-emoji');
+            const resultTitle = document.getElementById('result-title');
+            const resultSubtitle = document.getElementById('result-subtitle');
+
+            if (accuracy >= 85) {
+                resultEmoji.textContent = '👑';
+                resultTitle.textContent = 'خبير جغرافي مذهل!';
+                resultSubtitle.textContent = 'معرفتك بأعلام دول العالم استثنائية حقاً!';
+            } else if (accuracy >= 50) {
+                resultEmoji.textContent = '👏';
+                resultTitle.textContent = 'أداء رائع جداً!';
+                resultSubtitle.textContent = 'نتيجة مميزة، يمكنك المحاولة مجدداً لتحقيق العلامة الكاملة.';
+            } else {
+                resultEmoji.textContent = '🌍';
+                resultTitle.textContent = 'محاولة جيدة!';
+                resultSubtitle.textContent = 'الممارسة تصنع الإتقان، جرّب جولة جديدة لتتعرف على المزيد من الأعلام.';
+            }
+
+            // التحقق من تحقيق رقم قياسي جديد وحفظه في localStorage
+            const newRecordBadge = document.getElementById('new-record-badge');
+            if (gameState.score > gameState.bestScore) {
+                gameState.bestScore = gameState.score;
+                document.getElementById('best-score-display').textContent = gameState.bestScore;
+                newRecordBadge.classList.remove('hidden');
+                try {
+                    localStorage.setItem('flag_quiz_best_score', gameState.bestScore.toString());
+                } catch (e) {}
+            } else {
+                newRecordBadge.classList.add('hidden');
+            }
+        }
+
+        // إعادة اللعب بنفس النمط
+        function restartSameMode() {
+            startGame(gameState.mode);
+        }
+
+        // العودة للشاشة الرئيسية
+        function showStartScreen() {
+            playTone('click');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        // تأكيد الخروج أثناء اللعب
+        function confirmReturnHome() {
+            const gameScreen = document.getElementById('game-screen');
+            if (!gameScreen.classList.contains('hidden') && gameState.totalAnswered > 0) {
+                document.getElementById('custom-modal').classList.remove('hidden');
+            } else {
+                showStartScreen();
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function confirmExitAction() {
+            closeModal();
+            showStartScreen();
+        }
+    </script>
+</body>
+</html>

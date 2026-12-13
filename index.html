@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الشاهين للعطور | AL SHAHIN PERFUMES</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0908;
+            --bg-card: #141210;
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --gold-dark: #997a15;
+            --text-main: #f5f5f5;
+            --text-muted: #b0a99f;
+            --border-gold: rgba(212, 175, 55, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Cairo', sans-serif;
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* الشريط العلوي */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(10, 9, 8, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-gold);
+            z-index: 1000;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Amiri', serif;
+            font-size: 2rem;
+            color: var(--gold);
+            text-decoration: none;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span {
+            font-size: 0.85rem;
+            font-family: 'Cairo', sans-serif;
+            letter-spacing: 3px;
+            color: var(--text-muted);
+            display: block;
+            margin-top: -8px;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 28px;
+        }
+
+        nav a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--gold);
+        }
+
+        /* القسم الرئيسي Hero */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 120px 5% 60px;
+            background: radial-gradient(circle at center, rgba(212, 175, 55, 0.12) 0%, var(--bg-dark) 75%),
+                        url('شاهين 1.jpg') center/cover no-repeat;
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(10,9,8,0.75), rgba(10,9,8,0.95));
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 850px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 5px 18px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+
+        .hero h1 {
+            font-family: 'Amiri', serif;
+            font-size: clamp(2.8rem, 6vw, 4.5rem);
+            color: var(--gold);
+            line-height: 1.2;
+            margin-bottom: 15px;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 35px;
+        }
+
+        .btn-gold {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: #0a0908;
+            padding: 14px 36px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(212, 175, 55, 0.35);
+        }
+
+        /* تنسيق الأقسام العامة */
+        section {
+            padding: 90px 5%;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 55px;
+        }
+
+        .section-title h2 {
+            font-family: 'Amiri', serif;
+            font-size: 2.6rem;
+            color: var(--gold);
+            margin-bottom: 10px;
+        }
+
+        .section-title p {
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* قسم الفيديو الإعلاني */
+        .promo-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: 16px;
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 35px;
+            align-items: center;
+        }
+
+        .promo-video video {
+            width: 100%;
+            border-radius: 12px;
+            border: 1px solid var(--border-gold);
+            display: block;
+        }
+
+        .promo-text h3 {
+            font-family: 'Amiri', serif;
+            font-size: 2rem;
+            color: var(--gold);
+            margin-bottom: 15px;
+        }
+
+        .features-mini {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .feature-pill {
+            background: rgba(212, 175, 55, 0.08);
+            border: 1px solid var(--border-gold);
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: var(--gold-light);
+        }
+
+        /* شبكة المنتجات */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .product-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: 14px;
+            overflow: hidden;
+            transition: transform 0.3s, border-color 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--gold);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            border-bottom: 1px solid var(--border-gold);
+        }
+
+        .product-info {
+            padding: 25px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .product-info h3 {
+            font-size: 1.4rem;
+            color: var(--gold-light);
+            margin-bottom: 8px;
+        }
+
+        .product-info p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            padding-top: 15px;
+        }
+
+        .price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        .btn-order {
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 8px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .btn-order:hover {
+            background: var(--gold);
+            color: var(--bg-dark);
+        }
+
+        /* قسم الخدمات */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .service-card {
+            background: linear-gradient(145deg, #161412, #0e0d0b);
+            border: 1px solid var(--border-gold);
+            padding: 35px 25px;
+            border-radius: 14px;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        .service-card:hover {
+            border-color: var(--gold);
+        }
+
+        .service-icon {
+            font-size: 2.5rem;
+            color: var(--gold);
+            margin-bottom: 15px;
+        }
+
+        .service-card h3 {
+            color: var(--gold-light);
+            margin-bottom: 10px;
+            font-size: 1.25rem;
+        }
+
+        .service-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* التذييل */
+        footer {
+            background: #060505;
+            border-top: 1px solid var(--border-gold);
+            padding: 50px 5% 25px;
+            text-align: center;
+        }
+
+        .social-links {
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .social-links a {
+            color: var(--gold);
+            text-decoration: none;
+            border: 1px solid var(--border-gold);
+            padding: 8px 20px;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+
+        .social-links a:hover {
+            background: var(--gold);
+            color: var(--bg-dark);
+        }
+
+        .copyright {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 850px) {
+            .promo-box {
+                grid-template-columns: 1fr;
+            }
+            nav ul {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- الشريط العلوي -->
+    <header>
+        <a href="#" class="logo">
+            <div>
+                الشاهين
+                <span>AL SHAHIN</span>
+            </div>
+        </a>
+        <nav>
+            <ul>
+                <li><a href="#home">الرئيسية</a></li>
+                <li><a href="#story">إصدارنا المميز</a></li>
+                <li><a href="#products">المنتجات</a></li>
+                <li><a href="#services">الخدمات</a></li>
+                <li><a href="#contact">تواصل معنا</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- الواجهة الرئيسية -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">عطر يليق بالرجال العظماء</div>
+            <h1>الشاهين .. حضور لا يُنسى</h1>
+            <p>توليفة شرقية ملكية تجمع بين فخامة العود الأصيل ونفحات العنبر الدافئة، مصممة لتمنحك ثباتاً عالياً وحضوراً طاغياً في كل مناسبة.</p>
+            <a href="#products" class="btn-gold">استكشف المجموعة</a>
+        </div>
+    </section>
+
+    <!-- عرض الفيديو والمميزات -->
+    <section id="story">
+        <div class="promo-box">
+            <div class="promo-video">
+                <video controls autoplay muted loop playsinline poster="شاهين 1.jpg">
+                    <source src="video_1.mp4" type="video/mp4">
+                    متصفحك لا يدعم تشغيل الفيديو.
+                </video>
+            </div>
+            <div class="promo-text">
+                <h3>فخامة تتجاوز التوقعات</h3>
+                <p>نعتني بأدق التفاصيل بدءاً من اختيار أنقى الزيوت العطرية الطبيعية وحتى تصميم الزجاجة والعلبة الملكية المذهّبة لتكون تحفة فنية تليق بك أو بمن تهديه.</p>
+                <div class="features-mini">
+                    <div class="feature-pill">✦ ثبات عالي يدوم طويلاً</div>
+                    <div class="feature-pill">✦ مكونات طبيعية 100%</div>
+                    <div class="feature-pill">✦ تغليف ملكي فاخر</div>
+                    <div class="feature-pill">✦ تركيز أو دو بارفان</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- قسم المنتجات -->
+    <section id="products">
+        <div class="section-title">
+            <h2>منتجاتنا المختارة</h2>
+            <p>اختر العطر الذي يعبر عن شخصيتك، واطلبه مباشرة عبر واتساب</p>
+        </div>
+
+        <div class="products-grid">
+            <!-- منتج 1 -->
+            <div class="product-card">
+                <img src="شاهين 4.jpg" alt="نوار إليجانس" class="product-img">
+                <div class="product-info">
+                    <div>
+                        <h3>نوار إليجانس (Noir Élégance)</h3>
+                        <p>عطر المساء الفاخر بنفحات شرقية دافئة ولمسة خشبية غامضة تمنحك جاذبية استثنائية. (100 مل)</p>
+                    </div>
+                    <div class="product-footer">
+                        <span class="price">45 د.أ</span>
+                        <a href="https://wa.me/962700000000?text=مرحباً، أرغب بطلب عطر نوار إليجانس" target="_blank" class="btn-order">اطلب الآن</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- منتج 2 -->
+            <div class="product-card">
+                <img src="شاهين 2.jpg" alt="طقم الشاهين الملكي" class="product-img">
+                <div class="product-info">
+                    <div>
+                        <h3>طقم الشاهين الملكي</h3>
+                        <p>يأتي داخل علبة فاخرة مزخرفة باللون الذهبي، الخيار الأمثل للإهداء في المناسبات الرسمية والخاصة.</p>
+                    </div>
+                    <div class="product-footer">
+                        <span class="price">60 د.أ</span>
+                        <a href="https://wa.me/962700000000?text=مرحباً، أرغب بطلب طقم الشاهين الملكي" target="_blank" class="btn-order">اطلب الآن</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- منتج 3 -->
+            <div class="product-card">
+                <img src="شاهين 3.jpg" alt="شاهين عنبر وعود" class="product-img">
+                <div class="product-info">
+                    <div>
+                        <h3>شاهين عنبر وعود</h3>
+                        <p>مزيج متناغم من العنبر الدافئ والعود المعتق مع لمسة بخورية هادئة تترك أثراً لا يزول.</p>
+                    </div>
+                    <div class="product-footer">
+                        <span class="price">50 د.أ</span>
+                        <a href="https://wa.me/962700000000?text=مرحباً، أرغب بطلب عطر شاهين عنبر وعود" target="_blank" class="btn-order">اطلب الآن</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- قسم الخدمات -->
+    <section id="services">
+        <div class="section-title">
+            <h2>خدماتنا</h2>
+            <p>نقدم تجربة متكاملة تضمن رضاكم من لحظة الاختيار وحتى الاستلام</p>
+        </div>
+
+        <div class="services-grid">
+            <div class="service-card">
+                <div class="service-icon">🎁</div>
+                <h3>تغليف الهدايا الفاخر</h3>
+                <p>تجهيز وتغليف الهدايا بعلب ملكية مع إمكانية إضافة بطاقة إهداء مخصصة باسم من تحب.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">✨</div>
+                <h3>تركيب وتخصيص العطور</h3>
+                <p>خدمة استشارية لمساعدتك في اختيار أو مزج النوتات العطرية التي تناسب ذوقك الخاص.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">🏢</div>
+                <h3>توزيعات الشركات والمناسبات</h3>
+                <p>توفير كميات مخصصة للأعراس، المؤتمرات، وهدايا كبار الشخصيات بأسعار خاصة.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">🚚</div>
+                <h3>توصيل سريع وآمن</h3>
+                <p>شحن وتوصيل لجميع المناطق مع ضمان سلامة التغليف وجودة المنتج عند الاستلام.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- التذييل والتواصل -->
+    <footer id="contact">
+        <a href="#" class="logo" style="justify-content: center;">
+            <div>
+                الشاهين للعطور
+                <span>AL SHAHIN PERFUMES</span>
+            </div>
+        </a>
+        <div class="social-links">
+            <a href="https://wa.me/962700000000" target="_blank">واتساب</a>
+            <a href="#" target="_blank">إنستغرام</a>
+            <a href="#" target="_blank">فيسبوك</a>
+        </div>
+        <p class="copyright">جميع الحقوق محفوظة © 2026 الشاهين للعطور</p>
+    </footer>
+
+</body>
+</html>
